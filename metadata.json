@@ -1,0 +1,8 @@
+{
+  "name": "Clone downrapi",
+  "description": "Ultra-fast, ad-free Facebook video and reel downloader. Fetch and save HD videos, SD videos, and MP3 audio in seconds.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
