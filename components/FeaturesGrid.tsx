@@ -20,6 +20,7 @@ import { getLocalizedSeoData } from '@/lib/seo-data';
 import type { BanglaPlatformSeoConfig } from '@/lib/seo-data-bn';
 import { Locale, getLocalizedPath } from '@/lib/i18n';
 import type { CmsPageContentRecord } from '@/lib/cms-types';
+import { isYouTubeDownloaderEnabled } from '@/lib/feature-flags';
 
 const TikTokIcon: React.FC<{ className?: string }> = ({ className = 'w-5 h-5' }) => (
   <svg className={className} viewBox="0 0 24 24" fill="currentColor">
@@ -142,9 +143,13 @@ export const FeaturesGrid: React.FC<FeaturesGridProps> = ({
   const bnSeo = isBn ? (fallbackSeo as BanglaPlatformSeoConfig) : null;
   const isHome = platform === 'home';
 
-  const relatedSuggestions = isHome
+  const visibleToolSuggestions = isYouTubeDownloaderEnabled()
     ? ALL_TOOL_SUGGESTIONS
-    : ALL_TOOL_SUGGESTIONS.filter((item) => item.id !== platform);
+    : ALL_TOOL_SUGGESTIONS.filter((item) => item.id !== 'youtube');
+
+  const relatedSuggestions = isHome
+    ? visibleToolSuggestions
+    : visibleToolSuggestions.filter((item) => item.id !== platform);
 
   const featureIcons = [Video, Zap, ShieldCheck];
   const featureStyles = [

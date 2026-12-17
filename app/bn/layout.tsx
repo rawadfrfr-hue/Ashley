@@ -7,6 +7,7 @@ import { getActiveLanguagesCached, getGlobalSettingsCached } from '@/lib/cms-sto
 import { MaintenanceView } from '@/components/MaintenanceView';
 import { CustomScriptInjector } from '@/components/CustomScriptInjector';
 import { ActiveLanguagesProvider } from '@/components/ActiveLanguagesProvider';
+import { isYouTubeDownloaderEnabled } from '@/lib/feature-flags';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -38,14 +39,21 @@ export const viewport: Viewport = {
   themeColor: '#1877F2',
 };
 
+const BN_ROOT_DESC = isYouTubeDownloaderEnabled()
+  ? 'ফেসবুক, ইউটিউব, ইনস্টাগ্রাম, টিকটক ও রেডিট ভিডিও একদম ফ্রিতে HD MP4 বা MP3 ফরম্যাটে ডাউনলোড করুন। দ্রুত, নিরাপদ ও লগইন ছাড়াই ব্যবহারযোগ্য।'
+  : 'ফেসবুক, ইনস্টাগ্রাম, টিকটক ও রেডিট ভিডিও একদম ফ্রিতে HD MP4 বা MP3 ফরম্যাটে ডাউনলোড করুন। দ্রুত, নিরাপদ ও লগইন ছাড়াই ব্যবহারযোগ্য।';
+
+const BN_OG_DESC = isYouTubeDownloaderEnabled()
+  ? 'ফেসবুক, ইউটিউব, ইনস্টাগ্রাম, টিকটক ও রেডিট ভিডিও সহজেই HD MP4 বা MP3 হিসেবে ডাউনলোড করুন Save Vibe-এ।'
+  : 'ফেসবুক, ইনস্টাগ্রাম, টিকটক ও রেডিট ভিডিও সহজেই HD MP4 বা MP3 হিসেবে ডাউনলোড করুন Save Vibe-এ।';
+
 export const metadata: Metadata = {
   metadataBase: getMetadataBase(),
   title: {
     default: 'Save Vibe বাংলা - ফ্রি অনলাইন ভিডিও ও ট্রান্সক্রিপ্ট ডাউনলোডার',
     template: '%s | Save Vibe',
   },
-  description:
-    'ফেসবুক, ইউটিউব, ইনস্টাগ্রাম ও টিকটক ভিডিও একদম ফ্রিতে HD MP4 বা MP3 ফরম্যাটে ডাউনলোড করুন। দ্রুত, নিরাপদ ও লগইন ছাড়াই ব্যবহারযোগ্য।',
+  description: BN_ROOT_DESC,
   icons: {
     icon: [
       { url: SEARCH_LOGO_96, sizes: '96x96', type: 'image/png' },
@@ -56,8 +64,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Save Vibe বাংলা - ফ্রি অনলাইন ভিডিও ডাউনলোডার',
-    description:
-      'ফেসবুক, ইউটিউব, ইনস্টাগ্রাম ও টিকটক ভিডিও সহজেই HD MP4 বা MP3 হিসেবে ডাউনলোড করুন Save Vibe-এ।',
+    description: BN_OG_DESC,
     type: 'website',
     siteName: 'Save Vibe',
     url: `${SITE_URL}/bn`,
@@ -74,8 +81,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Save Vibe বাংলা - ফ্রি অনলাইন ভিডিও ডাউনলোডার',
-    description:
-      'ফেসবুক, ইউটিউব, ইনস্টাগ্রাম ও টিকটক ভিডিও সহজেই HD MP4 বা MP3 হিসেবে ডাউনলোড করুন Save Vibe-এ।',
+    description: BN_OG_DESC,
     images: [OG_IMAGE_URL],
   },
 };

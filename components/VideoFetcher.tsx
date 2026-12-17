@@ -11,6 +11,7 @@ import { PagePlatform } from '@/lib/platforms';
 import { getLocalizedPlatformConfig } from '@/lib/platforms-bn';
 import { Locale, getLocalizedPath } from '@/lib/i18n';
 import type { CmsPageContentRecord } from '@/lib/cms-types';
+import { isYouTubeDownloaderEnabled } from '@/lib/feature-flags';
 
 interface VideoFetcherProps {
   platform?: PagePlatform;
@@ -28,6 +29,9 @@ function localizeFetchError(rawMessage: string, platformName: string, isBn: bool
   }
   if (lower.includes('valid') && lower.includes('url')) {
     return `অনুগ্রহ করে একটি সঠিক ${platformName} ভিডিওর লিংক পেস্ট করুন।`;
+  }
+  if (lower.includes('youtube') && lower.includes('unavailable')) {
+    return 'ইউটিউব ভিডিও ডাউনলোড বর্তমানে বন্ধ রয়েছে। ফেসবুক, ইনস্টাগ্রাম, টিকটক বা রেডিট লিংক ব্যবহার করুন, অথবা ইউটিউব ট্রান্সক্রিপ্ট টুল ব্যবহার করুন।';
   }
   if (lower.includes('not found') || lower.includes('unavailable')) {
     return 'ভিডিওটি খুঁজে পাওয়া যায়নি বা মুছে ফেলা হয়েছে। অনুগ্রহ করে অন্য একটি পাবলিক লিংক চেষ্টা করুন।';
@@ -83,13 +87,18 @@ export const VideoFetcher: React.FC<VideoFetcherProps> = ({
     const linkToFetch = (targetUrl || url).trim();
 
     if (!linkToFetch) {
+      const youtubeEnabled = isYouTubeDownloaderEnabled();
       setErrorMessage(
         isBn
           ? platform === 'home'
-            ? 'অনুগ্রহ করে একটি সঠিক ফেসবুক, ইউটিউব, ইনস্টাগ্রাম, টিকটক বা রেডিট ভিডিও লিংক পেস্ট করুন।'
+            ? youtubeEnabled
+              ? 'অনুগ্রহ করে একটি সঠিক ফেসবুক, ইউটিউব, ইনস্টাগ্রাম, টিকটক বা রেডিট ভিডিও লিংক পেস্ট করুন।'
+              : 'অনুগ্রহ করে একটি সঠিক ফেসবুক, ইনস্টাগ্রাম, টিকটক বা রেডিট ভিডিও লিংক পেস্ট করুন।'
             : `অনুগ্রহ করে একটি সঠিক ${platformConfig.name} ভিডিওর লিংক দিন।`
           : platform === 'home'
-          ? 'Please paste a valid Facebook, YouTube, Instagram, TikTok, or Reddit video link.'
+          ? youtubeEnabled
+            ? 'Please paste a valid Facebook, YouTube, Instagram, TikTok, or Reddit video link.'
+            : 'Please paste a valid Facebook, Instagram, TikTok, or Reddit video link.'
           : `Please paste or enter a valid ${platformConfig.name} video link.`
       );
       inputRef.current?.focus();

@@ -7,6 +7,7 @@ import {
   type BanglaPlatformSeoConfig,
   type TranscriptSeoBnConfig,
 } from './seo-data-bn';
+import { isYouTubeDownloaderEnabled } from './feature-flags';
 
 const DEFAULT_SITE_URL = 'https://savevibe.bond';
 
@@ -74,32 +75,37 @@ export interface PlatformSeoConfig {
   faqs: FAQItem[];
 }
 
+const YT_ENABLED = isYouTubeDownloaderEnabled();
+
 export const SEO_DATA: Record<PagePlatform, PlatformSeoConfig> = {
   home: {
     title: 'Save Vibe - Free Social Media Video Downloader Online',
-    description:
-      'Download Facebook, YouTube, Instagram, TikTok, and Reddit videos free in HD MP4 or MP3 with Save Vibe. Fast, secure, ad-free, and no login required.',
+    description: YT_ENABLED
+      ? 'Download Facebook, YouTube, Instagram, TikTok, and Reddit videos free in HD MP4 or MP3 with Save Vibe. Fast, secure, ad-free, and no login required.'
+      : 'Download Facebook, Instagram, TikTok, and Reddit videos free in HD MP4 or MP3 with Save Vibe. Fast, secure, ad-free, and no login required.',
     canonicalUrl: `${SITE_URL}/`,
     keywords: [
       'Save Vibe',
       'social media video downloader',
       'online video downloader',
       'download Facebook videos HD',
-      'YouTube video downloader',
+      ...(YT_ENABLED ? ['YouTube video downloader'] : ['YouTube transcript extractor']),
       'Instagram Reels downloader',
       'TikTok downloader no watermark',
       'Reddit video downloader with audio',
     ],
     ogTitle: 'Save Vibe - Free Social Media Video Downloader Online',
-    ogDescription:
-      'Download public Facebook, YouTube, Instagram, TikTok, and Reddit videos in Full HD MP4 or MP3 with Save Vibe. Zero ads, fast processing, and works on any device.',
+    ogDescription: YT_ENABLED
+      ? 'Download public Facebook, YouTube, Instagram, TikTok, and Reddit videos in Full HD MP4 or MP3 with Save Vibe. Zero ads, fast processing, and works on any device.'
+      : 'Download public Facebook, Instagram, TikTok, and Reddit videos in Full HD MP4 or MP3 with Save Vibe. Zero ads, fast processing, and works on any device.',
     featuresSubtitle:
       'One unified platform built to detect links automatically and deliver fast, clean media downloads',
     features: [
       {
         title: 'Smart Auto-Detection',
-        description:
-          'Paste any public link from Facebook, YouTube, Instagram, TikTok, or Reddit and Save Vibe automatically recognizes the source and prepares downloadable streams.',
+        description: YT_ENABLED
+          ? 'Paste any public link from Facebook, YouTube, Instagram, TikTok, or Reddit and Save Vibe automatically recognizes the source and prepares downloadable streams.'
+          : 'Paste any public link from Facebook, Instagram, TikTok, or Reddit and Save Vibe automatically recognizes the source and prepares downloadable streams.',
       },
       {
         title: 'Full HD MP4 & MP3',
@@ -115,8 +121,12 @@ export const SEO_DATA: Record<PagePlatform, PlatformSeoConfig> = {
     guideBadge: 'All-in-One Media Saver',
     guideTitle: 'Why Creators and Everyday Users Choose Save Vibe',
     guideParagraphs: [
-      'Save Vibe brings dedicated social video downloaders for Facebook, YouTube, Instagram, TikTok, and Reddit together with a live YouTube transcript extractor inside one fast, clutter-free web application. Instead of jumping between sketchy pop-up sites for each network, you can paste any public video URL right here or switch to a specialized platform tool from the top menu.',
-      'Our server-side extraction pipeline parses public video metadata and streams directly from content delivery networks, preserving original resolution, frame rate, and clear stereo audio. For high-definition YouTube and Reddit videos that separate video and audio tracks, Save Vibe safely merges them so your final MP4 plays with full sound on iPhone, Android, Windows, and macOS.',
+      YT_ENABLED
+        ? 'Save Vibe brings dedicated social video downloaders for Facebook, YouTube, Instagram, TikTok, and Reddit together with a live YouTube transcript extractor inside one fast, clutter-free web application. Instead of jumping between sketchy pop-up sites for each network, you can paste any public video URL right here or switch to a specialized platform tool from the top menu.'
+        : 'Save Vibe brings dedicated social video downloaders for Facebook, Instagram, TikTok, and Reddit together with a live YouTube transcript extractor inside one fast, clutter-free web application. Instead of jumping between sketchy pop-up sites for each network, you can paste any public video URL right here or switch to a specialized platform tool from the top menu.',
+      YT_ENABLED
+        ? 'Our server-side extraction pipeline parses public video metadata and streams directly from content delivery networks, preserving original resolution, frame rate, and clear stereo audio. For high-definition YouTube and Reddit videos that separate video and audio tracks, Save Vibe safely merges them so your final MP4 plays with full sound on iPhone, Android, Windows, and macOS.'
+        : 'Our server-side extraction pipeline parses public video metadata and streams directly from content delivery networks, preserving original resolution, frame rate, and clear stereo audio. For high-definition Reddit videos that separate video and audio tracks, Save Vibe safely merges them so your final MP4 plays with full sound on iPhone, Android, Windows, and macOS.',
       'Everything works 100% online without browser extensions, desktop software, or account logins. Whether you are archiving educational clips, saving viral Reels or Reddit posts for offline viewing, backing up your own content, or extracting clean MP3 audio, Save Vibe keeps your downloads fast, reliable, and strictly private.',
     ],
     supportedFormats: [
@@ -124,14 +134,17 @@ export const SEO_DATA: Record<PagePlatform, PlatformSeoConfig> = {
       'TikTok Watermark-Free HD & Standard MP4',
       'Reddit v.redd.it Video + Audio Merged MP4',
       'MP3 & M4A Audio Extraction',
-      'YouTube Shorts, Instagram Reels & Facebook Watch Clips',
+      YT_ENABLED
+        ? 'YouTube Shorts, Instagram Reels & Facebook Watch Clips'
+        : 'Instagram Reels, TikTok Clips & Facebook Watch Videos',
       'YouTube Time-Synced Captions (TXT, SRT, VTT, PDF, CSV)',
     ],
     howToSteps: [
       {
         title: 'Copy Any Public Video Link',
-        description:
-          'Open Facebook, YouTube, Instagram, TikTok, or Reddit and copy the share link of the public video, Reel, Post, or Short you want to save.',
+        description: YT_ENABLED
+          ? 'Open Facebook, YouTube, Instagram, TikTok, or Reddit and copy the share link of the public video, Reel, Post, or Short you want to save.'
+          : 'Open Facebook, Instagram, TikTok, or Reddit and copy the share link of the public video, Reel, or Post you want to save.',
       },
       {
         title: 'Paste URL Into Save Vibe',
@@ -147,8 +160,9 @@ export const SEO_DATA: Record<PagePlatform, PlatformSeoConfig> = {
     faqs: [
       {
         question: 'Which platforms does Save Vibe support?',
-        answer:
-          'Save Vibe supports public videos from Facebook (Reels, Watch, and feed posts), YouTube (standard videos, Shorts, and transcripts), Instagram (Reels, IGTV, and video posts), TikTok (watermark-free HD and Standard MP4), and Reddit (v.redd.it videos with audio, redd.it, and GIFs).',
+        answer: YT_ENABLED
+          ? 'Save Vibe supports public videos from Facebook (Reels, Watch, and feed posts), YouTube (standard videos, Shorts, and transcripts), Instagram (Reels, IGTV, and video posts), TikTok (watermark-free HD and Standard MP4), and Reddit (v.redd.it videos with audio, redd.it, and GIFs).'
+          : 'Save Vibe supports public videos from Facebook (Reels, Watch, and feed posts), Instagram (Reels, IGTV, and video posts), TikTok (watermark-free HD and Standard MP4), and Reddit (v.redd.it videos with audio, redd.it, and GIFs), plus our dedicated YouTube Transcript extractor.',
       },
       {
         question: 'Is Save Vibe completely free and safe to use?',

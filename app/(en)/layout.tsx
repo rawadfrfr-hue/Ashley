@@ -6,6 +6,7 @@ import { getActiveLanguagesCached, getGlobalSettingsCached } from '@/lib/cms-sto
 import { MaintenanceView } from '@/components/MaintenanceView';
 import { CustomScriptInjector } from '@/components/CustomScriptInjector';
 import { ActiveLanguagesProvider } from '@/components/ActiveLanguagesProvider';
+import { isYouTubeDownloaderEnabled } from '@/lib/feature-flags';
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -30,14 +31,17 @@ export const viewport: Viewport = {
   themeColor: '#1877F2',
 };
 
+const ROOT_DESCRIPTION = isYouTubeDownloaderEnabled()
+  ? 'Download Facebook, YouTube, Instagram, TikTok, and Reddit videos free in HD MP4 or MP3 with Save Vibe. Fast, secure, ad-free, and no login required.'
+  : 'Download Facebook, Instagram, TikTok, and Reddit videos free in HD MP4 or MP3 with Save Vibe. Fast, secure, ad-free, and no login required.';
+
 export const metadata: Metadata = {
   metadataBase: getMetadataBase(),
   title: {
     default: 'Save Vibe - Free Social Media Video Downloader Online',
     template: '%s | Save Vibe',
   },
-  description:
-    'Download Facebook, YouTube, Instagram, and TikTok videos free in HD MP4 or MP3 with Save Vibe. Fast, secure, ad-free, and no login required.',
+  description: ROOT_DESCRIPTION,
   icons: {
     icon: [
       { url: SEARCH_LOGO_96, sizes: '96x96', type: 'image/png' },
@@ -48,8 +52,7 @@ export const metadata: Metadata = {
   },
   openGraph: {
     title: 'Save Vibe - Free Social Media Video Downloader Online',
-    description:
-      'Download Facebook, YouTube, Instagram, and TikTok videos free in HD MP4 or MP3 with Save Vibe. Fast, secure, ad-free, and no login required.',
+    description: ROOT_DESCRIPTION,
     type: 'website',
     siteName: 'Save Vibe',
     url: SITE_URL,
@@ -66,8 +69,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Save Vibe - Free Social Media Video Downloader Online',
-    description:
-      'Download Facebook, YouTube, Instagram, and TikTok videos free in HD MP4 or MP3 with Save Vibe. Fast, secure, ad-free, and no login required.',
+    description: ROOT_DESCRIPTION,
     images: [OG_IMAGE_URL],
   },
 };

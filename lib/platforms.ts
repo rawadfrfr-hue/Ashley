@@ -1,3 +1,5 @@
+import { isYouTubeDownloaderEnabled } from './feature-flags';
+
 export type PlatformType = 'facebook' | 'youtube' | 'instagram' | 'tiktok' | 'reddit';
 export type PagePlatform = 'home' | PlatformType;
 
@@ -134,9 +136,12 @@ export const HOME_PLATFORM_CONFIG: PlatformConfig = {
   name: 'Social Media',
   path: '/',
   heroTitle: 'Download Social Media Videos Free in HD',
-  heroSubtitle:
-    'Save Vibe is an all-in-one online video downloader for Facebook, YouTube, Instagram, TikTok, and Reddit. Paste any public video link below to save HD MP4 with audio or MP3 in seconds.',
-  placeholder: 'Paste Facebook, YouTube, Instagram, TikTok, or Reddit URL here...',
+  heroSubtitle: isYouTubeDownloaderEnabled()
+    ? 'Save Vibe is an all-in-one online video downloader for Facebook, YouTube, Instagram, TikTok, and Reddit. Paste any public video link below to save HD MP4 with audio or MP3 in seconds.'
+    : 'Save Vibe is an all-in-one online video downloader for Facebook, Instagram, TikTok, and Reddit. Paste any public video link below to save HD MP4 with audio or MP3 in seconds.',
+  placeholder: isYouTubeDownloaderEnabled()
+    ? 'Paste Facebook, YouTube, Instagram, TikTok, or Reddit URL here...'
+    : 'Paste Facebook, Instagram, TikTok, or Reddit URL here...',
   primaryColor: '#1877F2',
   gradientBg: 'from-[#1877F2]/10 via-indigo-500/5 to-transparent',
   buttonBg:

@@ -4,6 +4,7 @@ import type { CmsPlatformKey } from '@/lib/cms-types';
 import { getYtdlpBackendUrl } from '@/lib/ytdlp-backend';
 import { buildSignedDownloadProxyUrl } from '@/lib/download-token';
 import { checkRateLimit } from '@/lib/rate-limit';
+import { isYouTubeDownloaderEnabled } from '@/lib/feature-flags';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
@@ -1291,12 +1292,26 @@ export async function POST(req: NextRequest) {
     }
 
     const detectedPlatform = detectPlatform(cleanUrl, requestedPlatform);
+    const youtubeEnabled = isYouTubeDownloaderEnabled();
+
+    if (detectedPlatform === 'youtube' && !youtubeEnabled) {
+      return NextResponse.json(
+        {
+          success: false,
+          error:
+            'YouTube video downloads are currently unavailable. Please paste a Facebook, Instagram, TikTok, or Reddit link, or use our YouTube Transcript tool.',
+        },
+        { status: 403 }
+      );
+    }
 
     if (!['facebook', 'youtube', 'instagram', 'tiktok', 'reddit'].includes(detectedPlatform)) {
       return NextResponse.json(
         {
           success: false,
-          error: 'Unsupported link. Please paste a valid Facebook, YouTube, Instagram, TikTok, or Reddit video URL.',
+          error: youtubeEnabled
+            ? 'Unsupported link. Please paste a valid Facebook, YouTube, Instagram, TikTok, or Reddit video URL.'
+            : 'Unsupported link. Please paste a valid Facebook, Instagram, TikTok, or Reddit video URL.',
         },
         { status: 400 }
       );

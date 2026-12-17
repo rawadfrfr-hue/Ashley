@@ -7,6 +7,7 @@ import { getLocalizedPlatformConfig } from '@/lib/platforms-bn';
 import { getLocalizedSeoData } from '@/lib/seo-data';
 import type { Locale } from '@/lib/i18n';
 import type { CmsPageContentRecord } from '@/lib/cms-types';
+import { isYouTubeDownloaderEnabled } from '@/lib/feature-flags';
 
 interface FaqSectionProps {
   platform: PagePlatform;
@@ -57,10 +58,14 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
         <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto mb-8">
           {isBn
             ? isHome
-              ? 'ফেসবুক, ইউটিউব, ইনস্টাগ্রাম, টিকটক ও রেডিটের পাবলিক ভিডিও HD কোয়ালিটিতে সেভ করতে নিচের ৩টি সহজ ধাপ অনুসরণ করুন।'
+              ? isYouTubeDownloaderEnabled()
+                ? 'ফেসবুক, ইউটিউব, ইনস্টাগ্রাম, টিকটক ও রেডিটের পাবলিক ভিডিও HD কোয়ালিটিতে সেভ করতে নিচের ৩টি সহজ ধাপ অনুসরণ করুন।'
+                : 'ফেসবুক, ইনস্টাগ্রাম, টিকটক ও রেডিটের পাবলিক ভিডিও HD কোয়ালিটিতে সেভ করতে নিচের ৩টি সহজ ধাপ অনুসরণ করুন।'
               : `পাবলিক ${platformConfig.name} ভিডিও ও অডিও HD কোয়ালিটিতে সেভ করতে নিচের ৩টি সহজ ধাপ অনুসরণ করুন।`
             : isHome
-            ? 'Follow these 3 simple steps to save public Facebook, YouTube, Instagram, TikTok, and Reddit videos in HD quality.'
+            ? isYouTubeDownloaderEnabled()
+              ? 'Follow these 3 simple steps to save public Facebook, YouTube, Instagram, TikTok, and Reddit videos in HD quality.'
+              : 'Follow these 3 simple steps to save public Facebook, Instagram, TikTok, and Reddit videos in HD quality.'
             : `Follow these 3 simple steps to save public ${platformConfig.name} videos and audio clips in HD quality.`}
         </p>
 

@@ -7,6 +7,61 @@ import {
 import type { CmsLanguageRecord, CmsPageContentRecord, CmsPageSlug } from './cms-types';
 import { PLATFORMS, PagePlatform } from './platforms';
 import { SITE_URL, OG_IMAGE_URL } from './seo-data';
+import { isYouTubeDownloaderEnabled } from './feature-flags';
+
+function sanitizeYouTubeVideoMentions(text: string): string {
+  if (!text) return text;
+  return text
+    // English patterns (keep YouTube Transcript intact)
+    .replace(/Facebook,\s*YouTube,\s*Instagram/gi, 'Facebook, Instagram')
+    .replace(/YouTube and Reddit videos/gi, 'Reddit videos')
+    .replace(/YouTube Shorts,\s*Instagram Reels\s*&\s*Facebook Watch Clips/gi, 'Instagram Reels, TikTok Clips & Facebook Watch Videos')
+    .replace(/,\s*YouTube\s*\(standard videos,\s*Shorts,\s*and transcripts\)/gi, '')
+    .replace(/Reel,\s*Post,\s*or Short you want to save/gi, 'Reel, or Post you want to save')
+    // Bengali patterns (keep ইউটিউব ট্রান্সক্রিপ্ট intact)
+    .replace(/ফেসবুক,\s*ইউটিউব,\s*ইনস্টাগ্রাম/g, 'ফেসবুক, ইনস্টাগ্রাম')
+    .replace(/ফেসবুক রিলস,\s*ইউটিউব টিউটোরিয়াল,\s*ইনস্টাগ্রাম ভিডিও/g, 'ফেসবুক রিলস, ইনস্টাগ্রাম ভিডিও')
+    .replace(/ইউটিউব ও রেডিট ভিডিওতে/g, 'রেডিট ভিডিওতে')
+    .replace(/ইউটিউব শর্টস,\s*ইনস্টাগ্রাম রিলস ও ফেসবুক Watch ক্লিপ/g, 'ইনস্টাগ্রাম রিলস, টিকটক ক্লিপ ও ফেসবুক Watch ভিডিও')
+    .replace(/,\s*ইউটিউব\s*\(ভিডিও,\s*শর্টস ও ট্রান্সক্রিপ্ট\)/g, '');
+}
+
+function sanitizeHomeContentWhenYouTubeDisabled(
+  content: CmsPageContentRecord
+): CmsPageContentRecord {
+  if (content.pageSlug !== 'home' || isYouTubeDownloaderEnabled()) {
+    return content;
+  }
+  return {
+    ...content,
+    heroTitle: sanitizeYouTubeVideoMentions(content.heroTitle),
+    heroSubtitle: sanitizeYouTubeVideoMentions(content.heroSubtitle),
+    placeholder: sanitizeYouTubeVideoMentions(content.placeholder),
+    featuresSubtitle: sanitizeYouTubeVideoMentions(content.featuresSubtitle),
+    features: content.features.map((f) => ({
+      title: sanitizeYouTubeVideoMentions(f.title),
+      description: sanitizeYouTubeVideoMentions(f.description),
+    })),
+    guideTitle: sanitizeYouTubeVideoMentions(content.guideTitle),
+    guideParagraphs: content.guideParagraphs.map(sanitizeYouTubeVideoMentions),
+    supportedFormats: content.supportedFormats.map(sanitizeYouTubeVideoMentions),
+    howToSteps: content.howToSteps.map((s) => ({
+      title: sanitizeYouTubeVideoMentions(s.title),
+      description: sanitizeYouTubeVideoMentions(s.description),
+    })),
+    faqs: content.faqs.map((faq) => ({
+      question: sanitizeYouTubeVideoMentions(faq.question),
+      answer: sanitizeYouTubeVideoMentions(faq.answer),
+    })),
+    seoTitle: sanitizeYouTubeVideoMentions(content.seoTitle),
+    seoDescription: sanitizeYouTubeVideoMentions(content.seoDescription),
+    seoKeywords: content.seoKeywords.filter(
+      (kw) => !/youtube\s+video\s+download|ইউটিউব\s+ভিডিও\s+ডাউনলোড/i.test(kw)
+    ),
+    ogTitle: sanitizeYouTubeVideoMentions(content.ogTitle),
+    ogDescription: sanitizeYouTubeVideoMentions(content.ogDescription),
+  };
+}
 
 function buildSlugPath(langCode: string, slug: CmsPageSlug): string {
   const base = slug === 'home' ? '' : `/${slug}`;
@@ -20,11 +75,21 @@ export async function generateCmsPageMetadata(
   slug: CmsPageSlug,
   langCode: string
 ): Promise<Metadata> {
-  const [content, activeLanguages, globalSettings] = await Promise.all([
+  if (slug === 'youtube' && !isYouTubeDownloaderEnabled()) {
+    return {
+      robots: {
+        index: false,
+        follow: false,
+      },
+    };
+  }
+
+  const [rawContent, activeLanguages, globalSettings] = await Promise.all([
     getPageContentCached(langCode, slug),
     getActiveLanguagesCached(),
     getGlobalSettingsCached(),
   ]);
+  const content = sanitizeHomeContentWhenYouTubeDisabled(rawContent);
 
   const currentPath = buildSlugPath(langCode, slug);
   const canonicalUrl = `${SITE_URL}${currentPath === '/' ? '/' : currentPath}`;
@@ -215,11 +280,12 @@ export async function getPublicPageBootstrap(langCode: string, slug: CmsPageSlug
   siteName: string;
   logoUrl: string;
 }> {
-  const [content, activeLanguages, globalSettings] = await Promise.all([
+  const [rawContent, activeLanguages, globalSettings] = await Promise.all([
     getPageContentCached(langCode, slug),
     getActiveLanguagesCached(),
     getGlobalSettingsCached(),
   ]);
+  const content = sanitizeHomeContentWhenYouTubeDisabled(rawContent);
   return {
     content,
     activeLanguages,

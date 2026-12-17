@@ -1,4 +1,5 @@
 import { PagePlatform, PlatformConfig, PLATFORMS, HOME_PLATFORM_CONFIG } from './platforms';
+import { isYouTubeDownloaderEnabled } from './feature-flags';
 
 export interface LocalizedPlatformCopy {
   name: string;
@@ -11,9 +12,12 @@ export const BN_PLATFORM_COPY: Record<PagePlatform, LocalizedPlatformCopy> = {
   home: {
     name: 'সোশ্যাল মিডিয়া',
     heroTitle: 'যেকোনো সোশ্যাল মিডিয়া ভিডিও ডাউনলোড করুন HD কোয়ালিটিতে',
-    heroSubtitle:
-      'Save Vibe হলো ফেসবুক, ইউটিউব, ইনস্টাগ্রাম, টিকটক এবং রেডিট ভিডিও ডাউনলোডের দ্রুত ও নিরাপদ অনলাইন টুল। যেকোনো পাবলিক ভিডিও লিংক নিচে পেস্ট করে মুহূর্তেই সাউন্ডসহ HD MP4 বা MP3 সেভ করুন।',
-    placeholder: 'এখানে ফেসবুক, ইউটিউব, ইনস্টাগ্রাম, টিকটক বা রেডিট ভিডিওর লিংক পেস্ট করুন...',
+    heroSubtitle: isYouTubeDownloaderEnabled()
+      ? 'Save Vibe হলো ফেসবুক, ইউটিউব, ইনস্টাগ্রাম, টিকটক এবং রেডিট ভিডিও ডাউনলোডের দ্রুত ও নিরাপদ অনলাইন টুল। যেকোনো পাবলিক ভিডিও লিংক নিচে পেস্ট করে মুহূর্তেই সাউন্ডসহ HD MP4 বা MP3 সেভ করুন।'
+      : 'Save Vibe হলো ফেসবুক, ইনস্টাগ্রাম, টিকটক এবং রেডিট ভিডিও ডাউনলোডের দ্রুত ও নিরাপদ অনলাইন টুল। যেকোনো পাবলিক ভিডিও লিংক নিচে পেস্ট করে মুহূর্তেই সাউন্ডসহ HD MP4 বা MP3 সেভ করুন।',
+    placeholder: isYouTubeDownloaderEnabled()
+      ? 'এখানে ফেসবুক, ইউটিউব, ইনস্টাগ্রাম, টিকটক বা রেডিট ভিডিওর লিংক পেস্ট করুন...'
+      : 'এখানে ফেসবুক, ইনস্টাগ্রাম, টিকটক বা রেডিট ভিডিওর লিংক পেস্ট করুন...',
   },
   facebook: {
     name: 'ফেসবুক',
