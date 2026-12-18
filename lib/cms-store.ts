@@ -3,6 +3,7 @@ import os from 'os';
 import path from 'path';
 import { revalidatePath, revalidateTag, unstable_cache } from 'next/cache';
 import {
+  CmsBlogPostRecord,
   CmsDownloadLogRecord,
   CmsGlobalSettingsRecord,
   CmsLanguageRecord,
@@ -13,9 +14,11 @@ import {
   DashboardMetricsResponse,
   PAGE_SLUGS,
   PLATFORM_KEYS,
+  sanitizeBlogSlug,
 } from './cms-types';
 import {
   buildAllDefaultContents,
+  buildDefaultBlogPosts,
   buildDefaultGlobalSettings,
   buildDefaultLanguages,
   buildDefaultPageContent,
@@ -41,6 +44,7 @@ interface FileStoreSchema {
   platformConfigs: CmsPlatformConfigRecord[];
   globalSettings: CmsGlobalSettingsRecord;
   downloadLogs: CmsDownloadLogRecord[];
+  blogPosts: CmsBlogPostRecord[];
 }
 
 declare global {
@@ -54,6 +58,7 @@ function buildInitialStore(): FileStoreSchema {
     platformConfigs: buildDefaultPlatformConfigs(),
     globalSettings: buildDefaultGlobalSettings(),
     downloadLogs: [],
+    blogPosts: buildDefaultBlogPosts(),
   };
 }
 
@@ -76,6 +81,7 @@ function normalizeParsedStore(raw: string): FileStoreSchema {
     platformConfigs: mergedPlatforms,
     globalSettings: parsed.globalSettings || buildDefaultGlobalSettings(),
     downloadLogs: Array.isArray(parsed.downloadLogs) ? parsed.downloadLogs : [],
+    blogPosts: Array.isArray(parsed.blogPosts) ? parsed.blogPosts : buildDefaultBlogPosts(),
   };
 }
 
@@ -144,11 +150,14 @@ function writeStoreFile(store: FileStoreSchema) {
 export function revalidateCmsCache(extraPaths: string[] = []) {
   revalidateTag('cms-languages');
   revalidateTag('cms-content');
+  revalidateTag('cms-blogs');
   revalidateTag('platform-settings');
   revalidateTag('global-settings');
 
   revalidatePath('/', 'layout');
+  revalidatePath('/blog', 'layout');
   revalidatePath('/bn', 'layout');
+  revalidatePath('/bn/blog', 'layout');
   revalidatePath('/sitemap.xml');
   for (const p of extraPaths) {
     revalidatePath(p, 'layout');
@@ -1064,3 +1073,375 @@ export async function getDashboardMetrics(): Promise<DashboardMetricsResponse> {
     recentLogs: logs.slice(0, 25),
   };
 }
+
+// ---------- Blog Posts CRUD ----------
+function buildBlogRevalidatePaths(languageCode: string, slug: string): string[] {
+  const lang = languageCode.toLowerCase();
+  const prefix = lang === 'en' ? '' : `/${lang}`;
+  return [`${prefix}/blog`, `${prefix}/blog/${slug}`];
+}
+
+function sortBlogPostsNewest(posts: CmsBlogPostRecord[]): CmsBlogPostRecord[] {
+  return [...posts].sort(
+    (a, b) => new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
+  );
+}
+
+export async function listBlogPosts(options?: {
+  languageCode?: string;
+  category?: string;
+  publishedOnly?: boolean;
+}): Promise<CmsBlogPostRecord[]> {
+  const languageCode = options?.languageCode?.trim().toLowerCase();
+  const category = options?.category?.trim();
+  const publishedOnly = options?.publishedOnly ?? false;
+  const prisma = getPrismaClient();
+
+  if (prisma) {
+    try {
+      const rows = await prisma.blogPost.findMany({
+        where: {
+          ...(languageCode ? { languageCode } : {}),
+          ...(category ? { category: { equals: category, mode: 'insensitive' } } : {}),
+          ...(publishedOnly ? { isPublished: true } : {}),
+        },
+        orderBy: [{ publishedAt: 'desc' }, { createdAt: 'desc' }],
+      });
+
+      return rows.map((r) => ({
+        id: r.id,
+        title: r.title,
+        slug: r.slug,
+        category: r.category,
+        languageCode: r.languageCode,
+        metaDescription: r.metaDescription,
+        coverImageUrl: r.coverImageUrl,
+        content: r.content,
+        isPublished: r.isPublished,
+        publishedAt: r.publishedAt.toISOString(),
+        createdAt: r.createdAt.toISOString(),
+        updatedAt: r.updatedAt.toISOString(),
+      }));
+    } catch (error) {
+      console.error('Prisma listBlogPosts fallback:', error);
+    }
+  }
+
+  let posts = ensureStoreFile().blogPosts;
+  if (languageCode) {
+    posts = posts.filter((p) => p.languageCode.toLowerCase() === languageCode);
+  }
+  if (category) {
+    const catLower = category.toLowerCase();
+    posts = posts.filter((p) => p.category.toLowerCase() === catLower);
+  }
+  if (publishedOnly) {
+    posts = posts.filter((p) => p.isPublished);
+  }
+  return sortBlogPostsNewest(posts);
+}
+
+export const getPublishedBlogPostsCached = unstable_cache(
+  async (languageCode?: string): Promise<CmsBlogPostRecord[]> =>
+    listBlogPosts({ languageCode, publishedOnly: true }),
+  ['cms-blog-posts'],
+  { tags: ['cms-blogs'], revalidate: 300 }
+);
+
+export async function getBlogPostBySlug(
+  languageCodeInput: string,
+  slugInput: string,
+  options?: { publishedOnly?: boolean }
+): Promise<CmsBlogPostRecord | null> {
+  const languageCode = languageCodeInput.trim().toLowerCase();
+  const slug = slugInput.trim().toLowerCase();
+  const publishedOnly = options?.publishedOnly ?? true;
+  const prisma = getPrismaClient();
+
+  if (prisma) {
+    try {
+      const found = await prisma.blogPost.findUnique({
+        where: {
+          languageCode_slug: {
+            languageCode,
+            slug,
+          },
+        },
+      });
+      if (!found) return null;
+      if (publishedOnly && !found.isPublished) return null;
+      return {
+        id: found.id,
+        title: found.title,
+        slug: found.slug,
+        category: found.category,
+        languageCode: found.languageCode,
+        metaDescription: found.metaDescription,
+        coverImageUrl: found.coverImageUrl,
+        content: found.content,
+        isPublished: found.isPublished,
+        publishedAt: found.publishedAt.toISOString(),
+        createdAt: found.createdAt.toISOString(),
+        updatedAt: found.updatedAt.toISOString(),
+      };
+    } catch (error) {
+      console.error('Prisma getBlogPostBySlug fallback:', error);
+    }
+  }
+
+  const posts = ensureStoreFile().blogPosts;
+  const matched = posts.find(
+    (p) =>
+      p.languageCode.toLowerCase() === languageCode &&
+      p.slug.toLowerCase() === slug &&
+      (!publishedOnly || p.isPublished)
+  );
+  return matched || null;
+}
+
+export async function createBlogPost(input: {
+  title: string;
+  slug: string;
+  category: string;
+  languageCode: string;
+  metaDescription: string;
+  coverImageUrl: string;
+  content: string;
+  isPublished: boolean;
+}): Promise<CmsBlogPostRecord> {
+  const languageCode = input.languageCode.trim().toLowerCase();
+  const slug = sanitizeBlogSlug(input.slug || input.title);
+  if (!slug) {
+    throw new Error('A valid URL slug is required.');
+  }
+
+  const prisma = getPrismaClient();
+  if (prisma) {
+    try {
+      const existing = await prisma.blogPost.findUnique({
+        where: { languageCode_slug: { languageCode, slug } },
+      });
+      if (existing) {
+        throw new Error(`A blog post with slug "${slug}" already exists for language "${languageCode}".`);
+      }
+
+      const created = await prisma.blogPost.create({
+        data: {
+          title: input.title.trim(),
+          slug,
+          category: input.category.trim() || 'General',
+          languageCode,
+          metaDescription: input.metaDescription.trim(),
+          coverImageUrl: input.coverImageUrl.trim(),
+          content: input.content.trim(),
+          isPublished: input.isPublished,
+          publishedAt: new Date(),
+        },
+      });
+
+      revalidateCmsCache(buildBlogRevalidatePaths(created.languageCode, created.slug));
+      return {
+        id: created.id,
+        title: created.title,
+        slug: created.slug,
+        category: created.category,
+        languageCode: created.languageCode,
+        metaDescription: created.metaDescription,
+        coverImageUrl: created.coverImageUrl,
+        content: created.content,
+        isPublished: created.isPublished,
+        publishedAt: created.publishedAt.toISOString(),
+        createdAt: created.createdAt.toISOString(),
+        updatedAt: created.updatedAt.toISOString(),
+      };
+    } catch (error) {
+      if ((error as { code?: string } | null)?.code !== 'P2021') {
+        throw error;
+      }
+      console.error('Prisma createBlogPost table missing, falling back to file store:', error);
+    }
+  }
+
+  const store = ensureStoreFile();
+  const duplicate = store.blogPosts.some(
+    (p) => p.languageCode.toLowerCase() === languageCode && p.slug.toLowerCase() === slug
+  );
+  if (duplicate) {
+    throw new Error(`A blog post with slug "${slug}" already exists for language "${languageCode}".`);
+  }
+
+  const now = new Date().toISOString();
+  const created: CmsBlogPostRecord = {
+    id: `blog-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    title: input.title.trim(),
+    slug,
+    category: input.category.trim() || 'General',
+    languageCode,
+    metaDescription: input.metaDescription.trim(),
+    coverImageUrl: input.coverImageUrl.trim(),
+    content: input.content.trim(),
+    isPublished: input.isPublished,
+    publishedAt: now,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  store.blogPosts.unshift(created);
+  writeStoreFile(store);
+  revalidateCmsCache(buildBlogRevalidatePaths(created.languageCode, created.slug));
+  return created;
+}
+
+export async function updateBlogPost(input: {
+  id: string;
+  title?: string;
+  slug?: string;
+  category?: string;
+  languageCode?: string;
+  metaDescription?: string;
+  coverImageUrl?: string;
+  content?: string;
+  isPublished?: boolean;
+}): Promise<CmsBlogPostRecord> {
+  const prisma = getPrismaClient();
+
+  if (prisma) {
+    try {
+      const existing = await prisma.blogPost.findUnique({ where: { id: input.id } });
+      if (!existing) {
+        throw new Error('Blog post not found.');
+      }
+
+      const nextLang = (input.languageCode ?? existing.languageCode).trim().toLowerCase();
+      const nextSlug = sanitizeBlogSlug(input.slug ?? existing.slug);
+      if (!nextSlug) {
+        throw new Error('A valid URL slug is required.');
+      }
+
+      if (nextLang !== existing.languageCode || nextSlug !== existing.slug) {
+        const conflict = await prisma.blogPost.findUnique({
+          where: { languageCode_slug: { languageCode: nextLang, slug: nextSlug } },
+        });
+        if (conflict && conflict.id !== existing.id) {
+          throw new Error(`Another post with slug "${nextSlug}" already exists for language "${nextLang}".`);
+        }
+      }
+
+      const updated = await prisma.blogPost.update({
+        where: { id: input.id },
+        data: {
+          ...(input.title !== undefined ? { title: input.title.trim() } : {}),
+          slug: nextSlug,
+          ...(input.category !== undefined ? { category: input.category.trim() || 'General' } : {}),
+          languageCode: nextLang,
+          ...(input.metaDescription !== undefined ? { metaDescription: input.metaDescription.trim() } : {}),
+          ...(input.coverImageUrl !== undefined ? { coverImageUrl: input.coverImageUrl.trim() } : {}),
+          ...(input.content !== undefined ? { content: input.content.trim() } : {}),
+          ...(input.isPublished !== undefined ? { isPublished: input.isPublished } : {}),
+        },
+      });
+
+      revalidateCmsCache([
+        ...buildBlogRevalidatePaths(existing.languageCode, existing.slug),
+        ...buildBlogRevalidatePaths(updated.languageCode, updated.slug),
+      ]);
+
+      return {
+        id: updated.id,
+        title: updated.title,
+        slug: updated.slug,
+        category: updated.category,
+        languageCode: updated.languageCode,
+        metaDescription: updated.metaDescription,
+        coverImageUrl: updated.coverImageUrl,
+        content: updated.content,
+        isPublished: updated.isPublished,
+        publishedAt: updated.publishedAt.toISOString(),
+        createdAt: updated.createdAt.toISOString(),
+        updatedAt: updated.updatedAt.toISOString(),
+      };
+    } catch (error) {
+      if ((error as { code?: string } | null)?.code !== 'P2021') {
+        throw error;
+      }
+      console.error('Prisma updateBlogPost table missing, falling back to file store:', error);
+    }
+  }
+
+  const store = ensureStoreFile();
+  const idx = store.blogPosts.findIndex((p) => p.id === input.id);
+  if (idx === -1) {
+    throw new Error('Blog post not found.');
+  }
+
+  const prev = store.blogPosts[idx];
+  const nextLang = (input.languageCode ?? prev.languageCode).trim().toLowerCase();
+  const nextSlug = sanitizeBlogSlug(input.slug ?? prev.slug);
+  if (!nextSlug) {
+    throw new Error('A valid URL slug is required.');
+  }
+
+  const conflict = store.blogPosts.some(
+    (p) =>
+      p.id !== prev.id &&
+      p.languageCode.toLowerCase() === nextLang &&
+      p.slug.toLowerCase() === nextSlug
+  );
+  if (conflict) {
+    throw new Error(`Another post with slug "${nextSlug}" already exists for language "${nextLang}".`);
+  }
+
+  const updated: CmsBlogPostRecord = {
+    ...prev,
+    title: input.title !== undefined ? input.title.trim() : prev.title,
+    slug: nextSlug,
+    category: input.category !== undefined ? input.category.trim() || 'General' : prev.category,
+    languageCode: nextLang,
+    metaDescription:
+      input.metaDescription !== undefined ? input.metaDescription.trim() : prev.metaDescription,
+    coverImageUrl:
+      input.coverImageUrl !== undefined ? input.coverImageUrl.trim() : prev.coverImageUrl,
+    content: input.content !== undefined ? input.content.trim() : prev.content,
+    isPublished: input.isPublished !== undefined ? input.isPublished : prev.isPublished,
+    updatedAt: new Date().toISOString(),
+  };
+
+  store.blogPosts[idx] = updated;
+  writeStoreFile(store);
+  revalidateCmsCache([
+    ...buildBlogRevalidatePaths(prev.languageCode, prev.slug),
+    ...buildBlogRevalidatePaths(updated.languageCode, updated.slug),
+  ]);
+  return updated;
+}
+
+export async function deleteBlogPost(id: string): Promise<void> {
+  const prisma = getPrismaClient();
+
+  if (prisma) {
+    try {
+      const existing = await prisma.blogPost.findUnique({ where: { id } });
+      if (!existing) {
+        throw new Error('Blog post not found.');
+      }
+      await prisma.blogPost.delete({ where: { id } });
+      revalidateCmsCache(buildBlogRevalidatePaths(existing.languageCode, existing.slug));
+      return;
+    } catch (error) {
+      if ((error as { code?: string } | null)?.code !== 'P2021') {
+        throw error;
+      }
+      console.error('Prisma deleteBlogPost table missing, falling back to file store:', error);
+    }
+  }
+
+  const store = ensureStoreFile();
+  const target = store.blogPosts.find((p) => p.id === id);
+  if (!target) {
+    throw new Error('Blog post not found.');
+  }
+  store.blogPosts = store.blogPosts.filter((p) => p.id !== id);
+  writeStoreFile(store);
+  revalidateCmsCache(buildBlogRevalidatePaths(target.languageCode, target.slug));
+}
+

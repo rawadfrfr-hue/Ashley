@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Languages,
   FileEdit,
+  Newspaper,
   SlidersHorizontal,
   Settings,
   LogOut,
@@ -28,6 +29,7 @@ const NAV_ITEMS = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard, exact: true },
   { href: '/admin/languages', label: 'Languages & SEO', icon: Languages, exact: false },
   { href: '/admin/content', label: 'Content & FAQ', icon: FileEdit, exact: false },
+  { href: '/admin/blogs', label: 'Blog Posts', icon: Newspaper, exact: false },
   { href: '/admin/downloader', label: 'Downloader & API', icon: SlidersHorizontal, exact: false },
   { href: '/admin/settings', label: 'Global Settings', icon: Settings, exact: false },
 ];

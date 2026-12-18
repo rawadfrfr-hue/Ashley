@@ -1,4 +1,5 @@
 import {
+  CmsBlogPostRecord,
   CmsGlobalSettingsRecord,
   CmsLanguageRecord,
   CmsPageContentRecord,
@@ -158,3 +159,84 @@ export function buildDefaultGlobalSettings(): CmsGlobalSettingsRecord {
     updatedAt: new Date().toISOString(),
   };
 }
+
+export function buildDefaultBlogPosts(): CmsBlogPostRecord[] {
+  const firstDate = '2026-12-10T10:00:00.000Z';
+  const secondDate = '2026-12-15T14:30:00.000Z';
+
+  return [
+    {
+      id: 'blog-sample-fb-hd-en',
+      title: 'How to Download Facebook Videos & Reels in Full HD 1080p',
+      slug: 'how-to-download-facebook-videos-reels-full-hd',
+      category: 'Facebook',
+      languageCode: 'en',
+      metaDescription:
+        'Learn how to save public Facebook Watch videos and Reels in crisp 1080p HD MP4 or MP3 audio on iPhone, Android, and desktop using Save Vibe with zero login.',
+      coverImageUrl: '/images/blog/facebook-hd-guide.jpg',
+      content: `Saving a memorable Facebook Reel, tutorial, or Watch clip for offline viewing does not require installing sketchy browser extensions or signing into third-party apps. With **Save Vibe**, you can fetch clean MP4 video streams directly in your browser.
+
+## Why Quality Matters When Saving Facebook Reels
+
+Facebook encodes public videos into multiple adaptive streams—often separating high-definition 1080p video from its audio track. Basic downloaders grab the lower-resolution 360p fallback, which looks blurry on modern phone screens and laptops.
+
+Save Vibe automatically inspects the available HD and SD tracks so you can pick the sharpest MP4 resolution available or extract just the audio as an MP3 file.
+
+## Step-by-Step Guide (Mobile & Desktop)
+
+1. **Copy the video link** — Open Facebook, tap the **Share** button on any public video or Reel, and choose **Copy link**.
+2. **Open Save Vibe** — Visit the [Facebook Video Downloader](/facebook) page in Chrome, Safari, or Edge.
+3. **Paste & Fetch** — Paste the URL into the input box and click **Download**.
+4. **Pick Your Quality** — Choose **1080p Full HD**, **720p HD**, or **MP3 Audio** and save directly to your device gallery or Downloads folder.
+
+> Tip: Make sure the video privacy setting is **Public**. Private group videos or friends-only posts cannot be accessed without authentication, and Save Vibe respects user privacy by never asking for your Facebook credentials.
+
+## Best Practices for Offline Viewing
+
+- **Use Wi-Fi for 1080p clips** to keep mobile data usage low on long Watch episodes.
+- **Check your Downloads folder** on Android or the **Files app** on iOS Safari if a saved video does not immediately appear in Photos.
+- **Respect creators** by keeping saved videos strictly for personal offline playback or fair-use reference.
+
+Want to save short-form clips from other networks too? Try our [Instagram Reels Downloader](/instagram) or [TikTok Downloader](/tiktok) with the exact same one-click workflow.`,
+      isPublished: true,
+      publishedAt: secondDate,
+      createdAt: secondDate,
+      updatedAt: secondDate,
+    },
+    {
+      id: 'blog-sample-ig-reels-bn',
+      title: 'ইনস্টাগ্রাম রিলস ও ভিডিও HD কোয়ালিটিতে ডাউনলোড করার সহজ উপায়',
+      slug: 'instagram-reels-video-download-hd-guide',
+      category: 'Instagram',
+      languageCode: 'bn',
+      metaDescription:
+        'কোনো অ্যাপ বা লগইন ছাড়াই Save Vibe ব্যবহার করে মোবাইল ও কম্পিউটারে ইনস্টাগ্রাম রিলস ও ভিডিও ফুল HD MP4 ফরম্যাটে ডাউনলোড করার সম্পূর্ণ গাইড।',
+      coverImageUrl: '/images/blog/instagram-reels-guide.jpg',
+      content: `ইনস্টাগ্রামে প্রতিদিন অসংখ্য দারুণ রিলস (Reels), টিউটোরিয়াল ও ক্রিয়েটিভ ভিডিও শেয়ার করা হয়। কিন্তু অনেক সময় অফলাইনে দেখার জন্য বা রেফারেন্স হিসেবে সেভ করে রাখার সরাসরি কোনো অপশন ইনস্টাগ্রাম অ্যাপে থাকে না। **Save Vibe** ব্যবহার করে আপনি কোনো আলাদা অ্যাপ বা লগইন ছাড়াই মাত্র কয়েক সেকেন্ডে ফুল HD কোয়ালিটিতে ইনস্টাগ্রাম রিলস ডাউনলোড করতে পারবেন।
+
+## কেন Save Vibe ব্যবহার করবেন?
+
+- **কোনো লগইন বা অ্যাকাউন্ট লাগবে না** — আপনার ইনস্টাগ্রাম পাসওয়ার্ড কখনোই শেয়ার করতে হবে না।
+- **ওয়াটারমার্ক ছাড়া অরিজিনাল কোয়ালিটি** — সরাসরি অরিজিনাল MP4 রেজোলিউশনে ভিডিও সেভ হয়।
+- **সব ডিভাইসে কাজ করে** — অ্যান্ড্রয়েড, আইফোন (Safari) ও কম্পিউটারের যেকোনো ব্রাউজারে সমান দ্রুতগতিতে চলে।
+
+## ধাপে ধাপে ডাউনলোড করার নিয়ম
+
+1. **লিংক কপি করুন** — ইনস্টাগ্রাম অ্যাপ বা ওয়েবসাইটে গিয়ে পছন্দের পাবলিক রিলস বা ভিডিওর **Share (শেয়ার)** আইকনে ট্যাপ করে **Copy link** সিলেক্ট করুন।
+2. **Save Vibe ওপেন করুন** — আমাদের [ইনস্টাগ্রাম ভিডিও ডাউনলোডার](/bn/instagram) পেজে যান।
+3. **লিংক পেস্ট করুন** — ইনপুট বক্সে কপি করা লিংকটি পেস্ট করে **ডাউনলোড** বাটনে ক্লিক করুন।
+4. **ফরম্যাট বেছে নিন** — মুহূর্তেই ভিডিও প্রিভিউ ও HD MP4 ডাউনলোড অপশন চলে আসবে, ট্যাপ করে সরাসরি গ্যালারিতে সেভ করে নিন।
+
+> গুরুত্বপূর্ণ তথ্য: শুধুমাত্র **Public (পাবলিক)** অ্যাকাউন্টের রিলস ও ভিডিও ডাউনলোড করা যায়। প্রাইভেট অ্যাকাউন্টের কনটেন্ট ডাউনলোড করার চেষ্টা করলে সেটি কাজ করবে না।
+
+## আরও প্ল্যাটফর্ম সাপোর্ট
+
+শুধু ইনস্টাগ্রাম নয়, একই পদ্ধতিতে আপনি Save Vibe দিয়ে [ফেসবুক ভিডিও](/bn/facebook) এবং [টিকটক ভিডিও](/bn/tiktok)-ও একদম ফ্রিতে ডাউনলোড করতে পারবেন।`,
+      isPublished: true,
+      publishedAt: firstDate,
+      createdAt: firstDate,
+      updatedAt: firstDate,
+    },
+  ];
+}
+

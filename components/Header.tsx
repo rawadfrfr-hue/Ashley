@@ -13,6 +13,7 @@ import {
   FileText,
   Flame,
   ChevronDown,
+  BookOpen,
 } from 'lucide-react';
 import { PLATFORMS, PagePlatform, PlatformType, getPlatformConfig } from '@/lib/platforms';
 import {
@@ -238,6 +239,15 @@ export const Header: React.FC<HeaderProps> = ({
       activeBorder: 'border-red-600',
       activeBg: 'bg-red-50/80 text-red-600',
     },
+    {
+      id: 'blog',
+      label: isBn ? 'ব্লগ' : 'Blog',
+      path: getLocalizedPath('/blog', resolvedLocale),
+      icon: BookOpen,
+      colorClass: 'text-[#1877F2]',
+      activeBorder: 'border-[#1877F2]',
+      activeBg: 'bg-blue-50/80 text-[#1877F2]',
+    },
   ];
 
   // Slide-out Sidebar Accordion Categories
@@ -304,6 +314,14 @@ export const Header: React.FC<HeaderProps> = ({
           activeTextClass: 'text-red-600',
           activeBgClass: 'bg-red-50/90',
         },
+        {
+          id: 'blog',
+          label: isBn ? 'ব্লগ ও গাইড' : 'Blog',
+          path: getLocalizedPath('/blog', resolvedLocale),
+          dotColorClass: 'bg-[#1877F2]',
+          activeTextClass: 'text-[#1877F2]',
+          activeBgClass: 'bg-blue-50/90',
+        },
       ],
     },
   ];
@@ -336,7 +354,11 @@ export const Header: React.FC<HeaderProps> = ({
             className="hidden md:flex items-center gap-1.5"
           >
             {desktopMenuItems.map((item) => {
-              const isActive = pathname === item.path;
+              const cleanCurrent = normalizePathname(pathname);
+              const cleanItem = normalizePathname(item.path);
+              const isActive =
+                cleanCurrent === cleanItem ||
+                (item.id === 'blog' && cleanCurrent.startsWith(`${cleanItem}/`));
               const Icon = item.icon;
               return (
                 <Link
@@ -463,8 +485,11 @@ export const Header: React.FC<HeaderProps> = ({
                           >
                             <ul className="ml-3.5 pl-3 border-l border-slate-200/90 space-y-0.5 py-0.5">
                               {category.items.map((item) => {
+                                const cleanCurrent = normalizePathname(pathname);
+                                const cleanItem = normalizePathname(item.path);
                                 const isActive =
-                                  normalizePathname(pathname) === normalizePathname(item.path);
+                                  cleanCurrent === cleanItem ||
+                                  (item.id === 'blog' && cleanCurrent.startsWith(`${cleanItem}/`));
 
                                 return (
                                   <li key={item.id}>

@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client';
 import {
   buildAllDefaultContents,
+  buildDefaultBlogPosts,
   buildDefaultGlobalSettings,
   buildDefaultLanguages,
   buildDefaultPlatformConfigs,
@@ -105,6 +106,29 @@ async function main() {
       maintenanceMessage: globalDef.maintenanceMessage,
     },
   });
+
+  for (const post of buildDefaultBlogPosts()) {
+    await prisma.blogPost.upsert({
+      where: {
+        languageCode_slug: {
+          languageCode: post.languageCode,
+          slug: post.slug,
+        },
+      },
+      update: {},
+      create: {
+        title: post.title,
+        slug: post.slug,
+        category: post.category,
+        languageCode: post.languageCode,
+        metaDescription: post.metaDescription,
+        coverImageUrl: post.coverImageUrl,
+        content: post.content,
+        isPublished: post.isPublished,
+        publishedAt: new Date(post.publishedAt),
+      },
+    });
+  }
 
   console.log('SaveVibe seed completed.');
 }

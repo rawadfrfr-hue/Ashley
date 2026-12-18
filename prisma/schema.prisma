@@ -133,3 +133,24 @@ model GlobalSettings {
 
   @@map("global_settings")
 }
+
+model BlogPost {
+  id              String   @id @default(cuid())
+  title           String
+  slug            String
+  category        String   @default("General")
+  languageCode    String   @default("en")
+  metaDescription String   @default("") @db.Text
+  coverImageUrl   String   @default("")
+  content         String   @db.Text
+  isPublished     Boolean  @default(true)
+  publishedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([languageCode, slug])
+  @@index([languageCode, isPublished, publishedAt])
+  @@index([category])
+  @@map("blog_posts")
+}
+

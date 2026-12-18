@@ -63,6 +63,13 @@ export const Footer: React.FC<FooterProps> = ({
             className="flex items-center flex-wrap justify-center gap-3 text-xs font-medium"
           >
             <Link
+              href={getLocalizedPath('/blog', locale)}
+              className="hover:text-slate-900 transition-colors"
+            >
+              {isBn ? 'ব্লগ' : 'Blog'}
+            </Link>
+            <span aria-hidden="true" className="text-slate-300">|</span>
+            <Link
               href={getLocalizedPath('/privacy-policy', locale)}
               className="hover:text-slate-900 transition-colors"
             >

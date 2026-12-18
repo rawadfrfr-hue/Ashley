@@ -8,6 +8,7 @@ export const ROUTE_PAIRS: ReadonlyArray<{ en: string; bn: string }> = [
   { en: '/tiktok', bn: '/bn/tiktok' },
   { en: '/reddit', bn: '/bn/reddit' },
   { en: '/youtube-transcript', bn: '/bn/youtube-transcript' },
+  { en: '/blog', bn: '/bn/blog' },
   { en: '/privacy-policy', bn: '/bn/privacy-policy' },
   { en: '/terms-of-service', bn: '/bn/terms-of-service' },
   { en: '/dmca', bn: '/bn/dmca' },
@@ -20,6 +21,7 @@ const KNOWN_SUBPATHS = [
   '/tiktok',
   '/reddit',
   '/youtube-transcript',
+  '/blog',
   '/privacy-policy',
   '/terms-of-service',
   '/dmca',
@@ -71,6 +73,7 @@ export function getMatchingLanguagePath(
 ): string {
   const { basePath } = stripLocalePrefix(currentPathname);
   const target = (targetLocale || 'en').toLowerCase();
-  if (target === 'en') return basePath;
-  return basePath === '/' ? `/${target}` : `/${target}${basePath}`;
+  const normalizedBase = basePath.startsWith('/blog/') ? '/blog' : basePath;
+  if (target === 'en') return normalizedBase;
+  return normalizedBase === '/' ? `/${target}` : `/${target}${normalizedBase}`;
 }

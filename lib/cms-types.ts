@@ -216,3 +216,108 @@ export const globalSettingsUpdateSchema = z.object({
   maintenanceMode: z.boolean(),
   maintenanceMessage: z.string().trim().min(1).max(600),
 });
+
+export const BLOG_CATEGORIES = [
+  'Facebook',
+  'Instagram',
+  'TikTok',
+  'YouTube',
+  'Reddit',
+  'General',
+] as const;
+
+export type CmsBlogCategory = (typeof BLOG_CATEGORIES)[number] | string;
+
+export interface CmsBlogPostRecord {
+  id: string;
+  title: string;
+  slug: string;
+  category: string;
+  languageCode: string;
+  metaDescription: string;
+  coverImageUrl: string;
+  content: string;
+  isPublished: boolean;
+  publishedAt: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export function sanitizeBlogSlug(input: string): string {
+  return input
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\s-]/g, '')
+    .replace(/\s+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 120);
+}
+
+export function isSafeHttpOrRelativeUrl(url: string): boolean {
+  const trimmed = url.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+  } catch {
+    return false;
+  }
+}
+
+const safeCoverUrlSchema = z
+  .string()
+  .trim()
+  .max(600)
+  .default('')
+  .refine(isSafeHttpOrRelativeUrl, {
+    message: 'Cover Image URL must be a valid http(s) URL or a relative path starting with /',
+  });
+
+export const blogPostCreateSchema = z.object({
+  title: z.string().trim().min(3, 'Title must be at least 3 characters').max(200),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(2, 'Slug must be at least 2 characters')
+    .max(120)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug can only contain lowercase letters, numbers, and hyphens'),
+  category: z.string().trim().min(1, 'Category is required').max(40).default('General'),
+  languageCode: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z]{2}(-[a-z]{2,4})?$/, 'Select a valid language code')
+    .default('en'),
+  metaDescription: z.string().trim().max(320).default(''),
+  coverImageUrl: safeCoverUrlSchema,
+  content: z.string().trim().min(10, 'Article content must be at least 10 characters').max(100000),
+  isPublished: z.boolean().default(true),
+});
+
+export const blogPostUpdateSchema = z.object({
+  id: z.string().trim().min(1, 'Post ID is required'),
+  title: z.string().trim().min(3, 'Title must be at least 3 characters').max(200).optional(),
+  slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .min(2, 'Slug must be at least 2 characters')
+    .max(120)
+    .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, 'Slug can only contain lowercase letters, numbers, and hyphens')
+    .optional(),
+  category: z.string().trim().min(1).max(40).optional(),
+  languageCode: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .regex(/^[a-z]{2}(-[a-z]{2,4})?$/, 'Select a valid language code')
+    .optional(),
+  metaDescription: z.string().trim().max(320).optional(),
+  coverImageUrl: safeCoverUrlSchema.optional(),
+  content: z.string().trim().min(10, 'Article content must be at least 10 characters').max(100000).optional(),
+  isPublished: z.boolean().optional(),
+});
+
